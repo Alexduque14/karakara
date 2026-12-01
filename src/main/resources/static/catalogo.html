@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4e0200">
+  <title>Catálogo — Karakará</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-inner">
+      <div class="kicker">Catálogo</div>
+      <h1>Cultura feita no Brasil.</h1>
+      <p>Filmes, séries, livros e álbuns nacionais para descobrir, avaliar e guardar no seu diário.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="toolbar">
+      <div class="chips" id="filtros" role="group" aria-label="Filtrar por tipo">
+        <button class="chip" type="button" data-tipo="" aria-pressed="true">Todos</button>
+        <button class="chip" type="button" data-tipo="FILME" aria-pressed="false">Filmes</button>
+        <button class="chip" type="button" data-tipo="SERIE" aria-pressed="false">Séries</button>
+        <button class="chip" type="button" data-tipo="LIVRO" aria-pressed="false">Livros</button>
+        <button class="chip" type="button" data-tipo="ALBUM" aria-pressed="false">Álbuns</button>
+      </div>
+      <input class="field search" id="busca" type="search" placeholder="Buscar por título, autor ou gênero" aria-label="Buscar obras">
+    </div>
+    <div id="resultado" class="grid" aria-live="polite"></div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/config.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/catalogo.js"></script>
+</body>
+</html>

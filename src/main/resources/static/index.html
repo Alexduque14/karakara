@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4e0200">
+  <title>Karakará — cultura brasileira</title>
+  <!--
+    ESTILOS DESTA PÁGINA
+    As cores principais ficam em :root. Os estilos abaixo cuidam da tela de login.
+  -->
+  <style>
+    :root {
+      color-scheme: light;
+      --wine: #4e0200;
+      --orange: #e85616;
+      --gold: #fbae11;
+      --paper: #f6f1e6;
+      --ink: #241916;
+      --muted: #82756e;
+      --line: #e4d9ce;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    /* Layout principal: identidade da marca à esquerda e formulário à direita. */
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(420px, .95fr);
+    }
+
+    .brand-panel {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(28px, 5vw, 72px);
+      background:
+        radial-gradient(ellipse at 76% 22%, #e856163d, transparent 34%),
+        radial-gradient(ellipse at 15% 92%, #fbae111f, transparent 35%),
+        linear-gradient(160deg, var(--wine) 0%, #2a0100 70%, #1a0000 100%);
+    }
+
+    .brand-panel::after {
+      position: absolute;
+      z-index: -1;
+      content: "";
+      width: min(42vw, 540px);
+      aspect-ratio: 1;
+      right: -16%;
+      bottom: -35%;
+      border: 1px solid #fbae1130;
+      border-radius: 50%;
+      box-shadow: 0 0 0 35px #fbae110a, 0 0 0 70px #fbae1108;
+    }
+
+    /* Marca compartilhada com a página inicial. */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: fit-content;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .brand > img {
+      width: 30px;
+      height: 50px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.4rem;
+      color: var(--orange);
+      letter-spacing: -.03em;
+    }
+
+    .manifesto { max-width: 620px; padding: 48px 0; }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--orange);
+      font-size: .74rem;
+      font-weight: 750;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: var(--orange);
+    }
+
+    h1 {
+      max-width: 610px;
+      margin: 22px 0 20px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(3rem, 6vw, 6.1rem);
+      font-weight: 400;
+      color: #fff8e9;
+      letter-spacing: -.045em;
+      line-height: 1.02;
+    }
+    h1 .gold { color: var(--orange); }
+
+    .manifesto p {
+      max-width: 430px;
+      color: #f0dcd0;
+      font-size: clamp(1rem, 1.3vw, 1.15rem);
+      line-height: 1.75;
+    }
+
+    .media-types { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 31px; }
+
+    .media-types span {
+      padding: 9px 14px;
+      border: 1px solid #f8d8bf5c;
+      border-radius: 99px;
+      color: #fff3e7;
+      font-size: .85rem;
+    }
+
+    .panel-footer { display: flex; align-items: center; gap: 12px; color: #e8c7b6; font-size: .8rem; }
+    .panel-footer::before { content: "✳"; color: var(--gold); font-size: 1rem; }
+
+    /* Formulário: altere estes estilos para ajustar campos, abas e botão. */
+    .form-panel { display: grid; place-items: center; padding: 56px clamp(28px, 6vw, 96px); }
+    .form-wrap { width: min(100%, 430px); }
+    .form-kicker { margin: 0 0 13px; color: var(--orange); font-size: .75rem; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
+
+    h2 {
+      margin: 0;
+      color: var(--wine);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.35rem, 3vw, 3.05rem);
+      font-weight: 400;
+      letter-spacing: -.04em;
+      line-height: 1.08;
+    }
+
+    .intro { margin: 12px 0 30px; color: var(--muted); line-height: 1.6; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-bottom: 26px; background: #ebe4d8; border-radius: 9px; }
+    .tabs button { min-height: 42px; border: 0; border-radius: 6px; background: transparent; color: #75665f; font: inherit; cursor: pointer; }
+    .tabs button[aria-selected="true"] { background: #fffdf8; color: var(--wine); box-shadow: 0 2px 7px #3b1d1014; font-weight: 700; }
+    label { display: block; margin: 0 0 8px; color: #493934; font-size: .88rem; font-weight: 650; }
+
+    input {
+      width: 100%;
+      height: 50px;
+      margin: 0 0 19px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      outline: 0;
+      background: #fffdf9;
+      color: var(--ink);
+      font: inherit;
+      transition: border-color .18s, box-shadow .18s;
+    }
+
+    input::placeholder { color: #a99e96; }
+    input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px #e856161c; }
+    .submit { width: 100%; min-height: 51px; margin-top: 3px; border: 0; border-radius: 10px; background: var(--orange); color: #fff; font: inherit; font-weight: 700; cursor: pointer; transition: background .18s, transform .18s; }
+    .submit:hover { background: #c94712; transform: translateY(-1px); }
+    .submit:disabled { opacity: .7; cursor: wait; transform: none; }
+    .divider { display: flex; align-items: center; gap: 12px; margin: 25px 0 0; color: #a3978c; font-size: .75rem; }
+    .divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+    #mensagem { min-height: 23px; margin-top: 15px; font-size: .9rem; line-height: 1.5; }
+    #mensagem[data-kind="error"] { color: #a12f2b; }
+    #mensagem[data-kind="success"] { color: #386021; }
+    .legal { margin: 27px 0 0; color: #968a80; font-size: .76rem; line-height: 1.6; text-align: center; }
+
+    /* Ajustes responsivos: a apresentação passa para uma faixa no celular. */
+    @media (max-width: 850px) {
+      .page { grid-template-columns: minmax(0, .95fr) minmax(370px, 1.05fr); }
+      .brand-panel { padding: 32px; }
+      h1 { font-size: clamp(2.7rem, 6vw, 4.3rem); }
+      .form-panel { padding: 40px 32px; }
+    }
+
+    @media (max-width: 680px) {
+      .page { display: block; }
+      .brand-panel { min-height: auto; padding: 21px 24px 26px; }
+      .brand > img { width: 44px; height: 44px; }
+      .brand-name { font-size: 1.28rem; }
+      .manifesto { padding: 31px 0 7px; }
+      .manifesto .eyebrow, .manifesto p, .media-types, .panel-footer { display: none; }
+      h1 { max-width: 430px; margin: 0; font-size: clamp(2rem, 8vw, 3rem); line-height: 1.04; }
+      .form-panel { min-height: calc(100vh - 145px); padding: 35px 24px 45px; }
+      .form-wrap { max-width: 450px; }
+      h2 { font-size: 2.35rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Tela pública: apresentação da marca e formulário de entrar/criar conta. -->
+  <main class="page">
+    <!-- Painel de apresentação da marca. -->
+    <section class="brand-panel" aria-label="Karaká, cultura brasileira">
+      <a class="brand" href="#inicio" aria-label="Karakará, início">
+        <span class="brand-name">Karakará</span>
+        <img src="assets/icon.svg" alt="">
+      </a>
+      <div class="manifesto" id="inicio">
+        <div class="eyebrow">Cultura brasileira, de perto</div>
+        <h1>Histórias que ficam. 
+        <span class="gold">Sons que são nossos.</span>
+        </h1>
+        <p>Um espaço para descobrir, acompanhar e compartilhar filmes, livros e músicas feitos no Brasil.</p>
+        <div class="media-types" aria-label="Categorias">
+          <span>Filmes</span>
+          <span>Livros</span>
+          <span>Músicas</span>
+        </div>
+      </div>
+      <div class="panel-footer">Feito para celebrar a nossa cultura.</div>
+    </section>
+
+    <!-- Formulário de autenticação; o JavaScript conecta esta tela à API. -->
+    <section class="form-panel" aria-labelledby="titulo">
+      <div class="form-wrap">
+        <p class="form-kicker" id="formKicker">Seu diário cultural começa aqui</p>
+        <h2 id="titulo">Que bom ter você de volta.</h2>
+        <p class="intro" id="subtitulo">Entre na sua conta para continuar registrando o que você ama.</p>
+        <div class="tabs" role="tablist" aria-label="Acesso à conta">
+          <button id="tabLogin" type="button" role="tab" aria-selected="true">Entrar</button>
+          <button id="tabCadastro" type="button" role="tab" aria-selected="false">Criar conta</button>
+        </div>
+        <form id="authForm">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
+          <label for="senha">Senha</label>
+          <input id="senha" name="senha" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+          <button class="submit" id="submitButton" type="submit">Entrar</button>
+          <div id="mensagem" role="status" aria-live="polite"></div>
+        </form>
+        <div class="divider">Karakará</div>
+        <p class="legal">Ao continuar, você ajuda a construir um espaço para celebrar a produção cultural brasileira.</p>
+      </div>
+    </section>
+  </main>
+  <!-- config.js deve carregar antes do código de login (os dois usam defer). -->
+  <script src="/config.js" defer></script>
+  <script src="/login.js" defer></script>
+</body>
+</html>

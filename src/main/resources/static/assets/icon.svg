@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Carcará">
+  <!-- Ícone provisório: silhueta estilizada de um carcará. Substitua pelo seu logotipo mantendo o nome do arquivo. -->
+  <path d="M12 62 C22 40 40 26 66 24 C78 23 88 28 94 36 C84 36 78 40 76 46 C84 46 88 50 90 56 C80 54 72 58 70 66 C62 62 54 64 48 72 L40 90 L38 70 C28 72 18 68 12 62 Z" fill="#e85616"/>
+  <path d="M66 24 C78 23 88 28 94 36 C86 34 78 34 72 38 Z" fill="#fbae11"/>
+  <circle cx="70" cy="34" r="3" fill="#4e0200"/>
+  <path d="M48 72 L40 90 L38 70 Z" fill="#fbae11"/>
+</svg>

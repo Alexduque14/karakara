@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4e0200">
+  <title>Perfil — Karakará</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <style>
+    .profile-head { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .big-avatar { width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(135deg, var(--orange), var(--gold));
+      display: flex; align-items: center; justify-content: center; font: 400 2.4rem var(--serif); color: #fff; flex-shrink: 0; }
+    .stats { display: flex; gap: 28px; margin-top: 14px; flex-wrap: wrap; }
+    .stat strong { display: block; font: 400 1.8rem var(--serif); color: #fffaf0; }
+    .stat span { color: #c8b5ac; font-size: .8rem; }
+    .bio { margin-top: 10px; color: #e8d5cc; max-width: 56ch; line-height: 1.6; overflow-wrap: anywhere; }
+    .stack { display: grid; gap: 22px; }
+    .review .obra-link { font-weight: 650; text-decoration: none; color: var(--wine); }
+    .review .obra-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-inner" id="hero"></div>
+  </section>
+
+  <main class="container">
+    <div class="stack" id="conteudo" aria-live="polite"></div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/config.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/perfil.js"></script>
+</body>
+</html>

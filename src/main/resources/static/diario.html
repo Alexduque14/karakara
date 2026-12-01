@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4e0200">
+  <title>Diário — Karakará</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <style>
+    .entries { display: flex; flex-direction: column; gap: 12px; }
+    .entry { display: grid; grid-template-columns: 64px 1fr auto; gap: 18px; align-items: center; background: #fffcf6;
+      border: 1px solid var(--line); border-radius: 14px; padding: 12px 18px 12px 12px; }
+    .entry .cover { width: 64px; height: 84px; border-radius: 10px; padding: 0; align-items: center; justify-content: center; }
+    .entry .cover .cover-letter { position: static; font-size: 2.6rem; opacity: .85; }
+    .entry .cover .cover-type { display: none; }
+    .entry .cover-img { border-radius: 10px; }
+    .entry h3 { font: 400 1.15rem var(--serif); }
+    .entry h3 a { text-decoration: none; }
+    .entry h3 a:hover { color: var(--orange); }
+    .entry .meta { color: var(--muted); font-size: .8rem; margin: 3px 0 6px; }
+    .entry-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; min-width: 190px; }
+    .entry-actions select { margin: 0; padding: 9px 12px; font-size: .85rem; }
+    .entry-actions .btn { padding: 8px 14px; font-size: .8rem; }
+    @media (max-width: 700px) {
+      .entry { grid-template-columns: 56px 1fr; }
+      .entry .cover { width: 56px; height: 76px; }
+      .entry-actions { grid-column: 1 / -1; flex-direction: row; min-width: 0; }
+      .entry-actions select { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-inner">
+      <div class="kicker">Meu diário</div>
+      <h1>O que você vê, lê e ouve.</h1>
+      <p>Acompanhe cada obra do desejo à avaliação: não iniciada, em andamento, concluída e avaliada.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="toolbar">
+      <div class="chips" id="filtros" role="group" aria-label="Filtrar por situação">
+        <button class="chip" type="button" data-status="" aria-pressed="true">Todas</button>
+        <button class="chip" type="button" data-status="NAO_INICIADA" aria-pressed="false">Quero ver/ler/ouvir</button>
+        <button class="chip" type="button" data-status="EM_ANDAMENTO" aria-pressed="false">Em andamento</button>
+        <button class="chip" type="button" data-status="CONCLUIDA" aria-pressed="false">Concluídas</button>
+        <button class="chip" type="button" data-status="AVALIADA" aria-pressed="false">Avaliadas</button>
+      </div>
+    </div>
+    <div id="lista" class="entries" aria-live="polite"></div>
+    <div class="msg" id="msg" role="status"></div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/config.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/diario.js"></script>
+</body>
+</html>

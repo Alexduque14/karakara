@@ -1,0 +1,25 @@
+package br.unifei.karakara.service;
+
+import br.unifei.karakara.repository.UsuarioRepository;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+
+@Service
+public class UsuarioDetailsService implements UserDetailsService {
+
+    private final UsuarioRepository usuarios;
+
+    public UsuarioDetailsService(UsuarioRepository usuarios) {
+        this.usuarios = usuarios;
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        return usuarios.findByEmailIgnoreCase(email)
+                .map(u -> User.withUsername(u.getEmail()).password(u.getSenhaHash()).roles("USER").build())
+                .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
+    }
+}
