@@ -24,7 +24,11 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (obras.count() > 0) return;
+        if (obras.count() > 0) {
+            List<Obra> atualizadas = obras.findAll().stream().filter(CapasIniciais::preencher).toList();
+            if (!atualizadas.isEmpty()) obras.saveAll(atualizadas);
+            return;
+        }
         obras.saveAll(List.of(
             // As quatro primeiras alimentam os destaques da página inicial.
             o("Cidade de Deus", FILME, 2002, "Fernando Meirelles", "Crime, Drama",
@@ -99,6 +103,8 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private static Obra o(String titulo, TipoObra tipo, int ano, String criador, String genero, String sinopse) {
-        return new Obra(titulo, tipo, ano, criador, genero, sinopse);
+        Obra obra = new Obra(titulo, tipo, ano, criador, genero, sinopse);
+        CapasIniciais.preencher(obra);
+        return obra;
     }
 }

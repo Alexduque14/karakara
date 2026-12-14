@@ -36,12 +36,14 @@ public class CapaService {
             .build();
     private final ObjectMapper json = new ObjectMapper();
     private final String tmdbChave;
+    private boolean tmdbRecusouCredencial;
 
-    public CapaService(@Value("${karakara.tmdb.api-key:}") String tmdbChave) {
-        this.tmdbChave = tmdbChave == null ? "" : tmdbChave.trim();
+    public CapaService(@Value("${karakara.tmdb.api-key:}") String tmdbChave,
+                       @Value("${karakara.tmdb.token:}") String tmdbToken) {
+        this.tmdbChave = (tmdbChave.isBlank() ? tmdbToken : tmdbChave).trim();
     }
 
-    public boolean temTmdb() {
+    private boolean temTmdb() {
         return !tmdbChave.isEmpty();
     }
 
@@ -61,7 +63,8 @@ public class CapaService {
             Thread.currentThread().interrupt();
             return Optional.empty();
         } catch (Exception e) {
-            log.warn("Falha ao buscar capa de \"{}\": {}", obra.getTitulo(), e.toString());
+            // A URL de certos erros HTTP pode incluir a chave v3.
+            log.debug("Falha ao buscar capa de \"{}\": {}", obra.getTitulo(), e.getClass().getSimpleName());
             return Optional.empty();
         }
     }
@@ -69,11 +72,12 @@ public class CapaService {
     // ---------- TMDB ----------
 
     private Optional<String> tmdb(String tipo, String paramAno, Obra obra) throws Exception {
-        if (!temTmdb()) return Optional.empty();
+        if (!temTmdb() || tmdbRecusouCredencial) return Optional.empty();
         String base = "https://api.themoviedb.org/3/search/" + tipo + "?language=pt-BR&query=" + enc(obra.getTitulo());
         // Tenta com o ano; se nada vier, tenta sem (séries às vezes têm ano de estreia diferente).
         for (String url : new String[] { base + "&" + paramAno + "=" + obra.getAno(), base }) {
             JsonNode raiz = tmdbGet(url);
+            if (tmdbRecusouCredencial) return Optional.empty();
             if (raiz == null) continue;
             for (JsonNode r : raiz.path("results")) {
                 String poster = r.path("poster_path").asText("");
@@ -88,7 +92,13 @@ public class CapaService {
         boolean bearer = tmdbChave.startsWith("eyJ");
         HttpRequest.Builder req = base(bearer ? url : url + "&api_key=" + enc(tmdbChave));
         if (bearer) req.header("Authorization", "Bearer " + tmdbChave);
-        return enviar(req);
+        HttpResponse<String> resposta = http.send(req.GET().build(), HttpResponse.BodyHandlers.ofString());
+        int status = resposta.statusCode();
+        if (status == 401 || status == 403) {
+            tmdbRecusouCredencial = true;
+            log.debug("O TMDB recusou a credencial (HTTP {}).", status);
+        }
+        return status == 200 ? json.readTree(resposta.body()) : null;
     }
 
     // ---------- Livros ----------

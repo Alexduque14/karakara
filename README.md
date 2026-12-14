@@ -2,42 +2,37 @@
 
 Plataforma web para catalogar, avaliar e registrar em um diário **filmes, séries, livros e álbuns brasileiros** (ECOT11A – UNIFEI).
 
-## Como executar
+**Autor:** Álex Alvarez Duque
 
-Requisitos: Java 17+ e Maven.
+## Execução local
 
-```bash
-mvn spring-boot:run
-```
+**Pré-requisitos:** [JDK 17 ou 21](https://adoptium.net/temurin/releases/), [Apache Maven](https://maven.apache.org/install.html) e acesso à internet para baixar as dependências na primeira execução. O [Git](https://git-scm.com/downloads) é opcional.
 
-Abra <http://localhost:8080>. Crie uma conta na tela inicial; o catálogo (32 obras) é carregado automaticamente na primeira execução.
+1. Clone o repositório com `git clone https://github.com/Alexduque14/karakara.git` ou baixe o [código no GitHub](https://github.com/Alexduque14/karakara) em **Code → Download ZIP**.
+2. Na pasta que contém o `pom.xml`, execute `mvn spring-boot:run`.
+3. Abra [http://localhost:8080](http://localhost:8080/) no navegador.
+4. Cadastre uma conta na [página inicial](http://localhost:8080/) ou abra o [catálogo público](http://localhost:8080/catalogo.html).
 
-- Banco: H2 em arquivo (`./data/karakara`), então contas e avaliações persistem entre execuções. Para um banco descartável, troque a URL em `application.properties` por `jdbc:h2:mem:karakara`.
-- PostgreSQL: descomente a dependência no `pom.xml` e ajuste `spring.datasource.*`.
-- Testes: `mvn test` (teste de integração do fluxo cadastro → login → avaliação → diário).
+O banco H2 é criado automaticamente em `data/` e mantém os dados entre execuções. O catálogo inicial contém 32 obras. As imagens carregam pela internet, sem exigir chave do TMDB para as capas iniciais.
 
-## Capas das obras
+### Comandos úteis
 
-Ao iniciar, o servidor busca em segundo plano a capa de cada obra que ainda não tem uma e guarda só o endereço da imagem no banco (campo `capa_url`). O site sobe normalmente enquanto isso; as capas aparecem conforme são encontradas (atualize a página). Obras sem capa encontrada são tentadas de novo na próxima inicialização, e o site mostra a capa colorida com a inicial enquanto isso.
+| Ação | Comando |
+| --- | --- |
+| Executar os testes de integração | `mvn test` |
+| Iniciar na porta 8081 | `mvn "-Dspring-boot.run.arguments=--server.port=8081" spring-boot:run` |
 
-| Tipo | API | Chave |
-| --- | --- | --- |
-| Filmes e séries | [TMDB](https://www.themoviedb.org/documentation/api) | necessária (gratuita) |
-| Livros | [Open Library](https://openlibrary.org/dev/docs/api/covers) | não |
-| Álbuns | iTunes Search; se falhar, MusicBrainz + Cover Art Archive | não |
+## Integrações de catálogo
 
-**Configurar a chave do TMDB:** crie uma conta em themoviedb.org, abra Configurações → API e copie a chave. Depois informe-a antes de rodar:
+O servidor busca capas faltantes em segundo plano. Para novas consultas de filmes e séries ao TMDB, defina `TMDB_API_KEY` com a chave v3 ou o token de leitura antes de iniciar a aplicação. A variável `TMDB_READ_ACCESS_TOKEN` também é aceita.
 
-```bash
-# Windows (PowerShell)
-$env:TMDB_API_KEY="sua_chave"; mvn spring-boot:run
-# Mac/Linux
-TMDB_API_KEY=sua_chave mvn spring-boot:run
-```
+## Hospedagem no Render
 
-No VS Code ou IntelliJ, defina a variável de ambiente `TMDB_API_KEY` na configuração de execução. Sem a chave, filmes e séries ficam sem capa e o log avisa. Para refazer a busca de uma obra, apague o valor de `capa_url` dela (ou apague a pasta `data/` para recomeçar o banco).
+Crie um **Web Service** conectado ao repositório GitHub e à branch `main`. Em **Language**, selecione **Docker**. O `Dockerfile` está na raiz do repositório e o Spring Boot usa a porta fornecida pelo Render. Em **Health Check Path**, use `/api/obras`.
 
-O rodapé já traz os créditos exigidos pelo TMDB. Capas incorretas podem acontecer em buscas por título (por exemplo, títulos curtos como "3%"); confira o resultado.
+Se quiser habilitar a busca de capas faltantes de filmes e séries, configure `TMDB_API_KEY` em **Environment** no painel do serviço. Depois do deploy, abra `/catalogo.html` no endereço `onrender.com` atribuído ao serviço.
+
+O plano gratuito atende à demonstração. O primeiro acesso após inatividade pode demorar, e os dados do H2 em arquivo podem ser perdidos quando a instância reinicia. Para preservar esses dados entre reinícios, configure armazenamento persistente ou PostgreSQL.
 
 ## Arquitetura (SRS, seção 7)
 
@@ -68,7 +63,7 @@ Cliente-servidor RESTful. Backend em camadas `controller → service → reposit
 ## Requisitos não funcionais
 
 - **RNF01**: senhas guardadas apenas como hash BCrypt (`SecurityConfig`).
-- **RNF02**: as consultas são simples e sem chamadas externas; não há medição formal de tempo no projeto.
+- **RNF02**: o requisito estabelece resposta em menos de 2 segundos para autenticação e consultas. O relatório registra as medições locais.
 - **RNF03**: toda a comunicação cliente-servidor é JSON sobre REST.
 
 ## Estados do diário (SRS, seção 6.4)
@@ -78,5 +73,4 @@ Cliente-servidor RESTful. Backend em camadas `controller → service → reposit
 ## Decisões e limites
 
 - Sessão por cookie (`HttpOnly`, `SameSite=Lax`). A proteção CSRF do Spring está desativada porque o site e a API são da mesma origem; reative-a se a API for exposta a outras origens.
-- O ícone `assets/icon.svg` é provisório; substitua pelo logotipo do projeto mantendo o nome do arquivo.
 - Os backlogs do SRS (filtros por gênero/ano, exportação em PDF, seguidores) não foram implementados. A busca do catálogo já considera título, criador e gênero.
