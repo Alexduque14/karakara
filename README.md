@@ -13,7 +13,7 @@ Plataforma web para catalogar, avaliar e registrar em um diário **filmes, séri
 3. Abra [http://localhost:8080](http://localhost:8080/) no navegador.
 4. Cadastre uma conta na [página inicial](http://localhost:8080/) ou abra o [catálogo público](http://localhost:8080/catalogo.html).
 
-O banco H2 é criado automaticamente em `data/` e mantém os dados entre execuções. O catálogo inicial contém 32 obras. As imagens carregam pela internet, sem exigir chave do TMDB para as capas iniciais.
+O banco H2 é criado automaticamente em `data/` e mantém os dados entre execuções locais. A carga inicial contém 44 obras. A cada inicialização, novos títulos dessa carga são incluídos sem recriar obras existentes. As 32 capas originais carregam pela internet sem chave do TMDB.
 
 ### Comandos úteis
 

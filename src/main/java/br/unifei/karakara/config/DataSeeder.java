@@ -6,15 +6,24 @@ import br.unifei.karakara.repository.ObraRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 import static br.unifei.karakara.entity.TipoObra.*;
 
-/** Carrega o catálogo inicial de obras brasileiras quando o banco está vazio. */
+/** Incorpora novos títulos ao catálogo sem recriar as obras existentes. */
 @Component
 @Order(1)
 public class DataSeeder implements CommandLineRunner {
+
+    private record ChaveObra(TipoObra tipo, int ano, String titulo) {
+        static ChaveObra de(Obra obra) {
+            return new ChaveObra(obra.getTipo(), obra.getAno(), obra.getTitulo());
+        }
+    }
 
     private final ObraRepository obras;
 
@@ -23,13 +32,22 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     @Override
+    @Transactional
     public void run(String... args) {
-        if (obras.count() > 0) {
-            List<Obra> atualizadas = obras.findAll().stream().filter(CapasIniciais::preencher).toList();
-            if (!atualizadas.isEmpty()) obras.saveAll(atualizadas);
-            return;
+        var cadastradas = new HashSet<ChaveObra>();
+        var alteracoes = new ArrayList<Obra>();
+        for (Obra obra : obras.findAll()) {
+            cadastradas.add(ChaveObra.de(obra));
+            if (CapasIniciais.preencher(obra)) alteracoes.add(obra);
         }
-        obras.saveAll(List.of(
+        for (Obra obra : catalogoInicial()) {
+            if (cadastradas.add(ChaveObra.de(obra))) alteracoes.add(obra);
+        }
+        if (!alteracoes.isEmpty()) obras.saveAll(alteracoes);
+    }
+
+    private static List<Obra> catalogoInicial() {
+        return List.of(
             // As quatro primeiras alimentam os destaques da página inicial.
             o("Cidade de Deus", FILME, 2002, "Fernando Meirelles", "Crime, Drama",
               "Duas trajetórias opostas crescem na favela carioca da Cidade de Deus entre as décadas de 1960 e 1980: a de um jovem que sonha ser fotógrafo e a de um menino que se torna chefe do tráfico."),
@@ -98,8 +116,36 @@ public class DataSeeder implements CommandLineRunner {
             o("Refavela", ALBUM, 1977, "Gilberto Gil", "MPB",
               "Disco de Gilberto Gil que dialoga com a música negra brasileira e internacional após uma viagem à Nigéria."),
             o("Secos & Molhados", ALBUM, 1973, "Secos & Molhados", "Rock, MPB",
-              "Primeiro disco do grupo liderado por Ney Matogrosso, com poemas musicados e visual teatral.")
-        ));
+              "Primeiro disco do grupo liderado por Ney Matogrosso, com poemas musicados e visual teatral."),
+
+            o("O Som ao Redor", FILME, 2012, "Kleber Mendonça Filho", "Drama",
+              "A chegada de um grupo de segurança particular altera a rotina dos moradores de uma rua de classe média do Recife."),
+            o("Hoje Eu Quero Voltar Sozinho", FILME, 2014, "Daniel Ribeiro", "Drama, Romance",
+              "Leonardo, um adolescente cego, busca mais independência e repensa seus afetos quando um novo colega chega à escola."),
+            o("Estômago", FILME, 2007, "Marcos Jorge", "Drama, Comédia",
+              "Raimundo Nonato descobre que seu talento para cozinhar pode mudar sua posição tanto fora quanto dentro da prisão."),
+
+            o("Sintonia", SERIE, 2019, "KondZilla, Felipe Braga e Guilherme Quintella", "Drama",
+              "Três amigos de uma periferia paulistana seguem caminhos ligados à música, à religião e ao crime."),
+            o("Bom Dia, Verônica", SERIE, 2020, "Raphael Montes", "Suspense, Policial",
+              "Uma escrivã da polícia investiga casos de violência e descobre que ajudar as vítimas pode colocá-la em risco."),
+            o("Coisa Mais Linda", SERIE, 2019, "Heather Roth e Giuliano Cedroni", "Drama, Música",
+              "No Rio de Janeiro dos anos 1950, Malu decide abrir um clube de bossa nova e construir uma vida independente."),
+
+            o("O Avesso da Pele", LIVRO, 2020, "Jeferson Tenório", "Romance",
+              "Após a morte do pai, Pedro reconstrói a história da família e revisita as marcas do racismo em suas vidas."),
+            o("Nove Noites", LIVRO, 2002, "Bernardo Carvalho", "Romance",
+              "Um narrador investiga a morte do antropólogo Buell Quain e tenta recompor sua passagem pelo Brasil."),
+            o("Ponciá Vicêncio", LIVRO, 2003, "Conceição Evaristo", "Romance",
+              "Ponciá deixa a comunidade onde cresceu e tenta reconstruir na cidade os laços com sua família e sua história."),
+
+            o("A Tábua de Esmeralda", ALBUM, 1974, "Jorge Ben", "Samba-rock, MPB",
+              "Jorge Ben reúne referências à alquimia e à espiritualidade em canções conduzidas pelo violão e pela percussão."),
+            o("África Brasil", ALBUM, 1976, "Jorge Ben", "Samba-rock, Funk",
+              "O disco aproxima samba e funk com guitarra elétrica em faixas como Ponta de Lança Africano e Taj Mahal."),
+            o("Sobrevivendo no Inferno", ALBUM, 1997, "Racionais MC's", "Rap, Hip-hop",
+              "O grupo paulista narra experiências da periferia e da prisão, incluindo a faixa Diário de um Detento.")
+        );
     }
 
     private static Obra o(String titulo, TipoObra tipo, int ano, String criador, String genero, String sinopse) {
