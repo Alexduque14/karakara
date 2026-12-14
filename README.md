@@ -26,13 +26,21 @@ O banco H2 é criado automaticamente em `data/` e mantém os dados entre execuç
 
 O servidor busca capas faltantes em segundo plano. Para novas consultas de filmes e séries ao TMDB, defina `TMDB_API_KEY` com a chave v3 ou o token de leitura antes de iniciar a aplicação. A variável `TMDB_READ_ACCESS_TOKEN` também é aceita.
 
-## Hospedagem no Render
+## Acesso online no Render
 
-Crie um **Web Service** conectado ao repositório GitHub e à branch `main`. Em **Language**, selecione **Docker**. O `Dockerfile` está na raiz do repositório e o Spring Boot usa a porta fornecida pelo Render. Em **Health Check Path**, use `/api/obras`.
+Acesse o [Karakará no Render](https://karakara-83cb.onrender.com/) para criar uma conta ou entrar. O [catálogo público](https://karakara-83cb.onrender.com/catalogo.html) pode ser consultado sem login. Para acessar a versão hospedada, basta um navegador.
 
-Se quiser habilitar a busca de capas faltantes de filmes e séries, configure `TMDB_API_KEY` em **Environment** no painel do serviço. Depois do deploy, abra `/catalogo.html` no endereço `onrender.com` atribuído ao serviço.
+| Configuração | Valor |
+| --- | --- |
+| Tipo de serviço | Web Service |
+| Código-fonte | GitHub, branch `main` |
+| Ambiente | Docker, com o `Dockerfile` na raiz do repositório |
+| Porta | Fornecida pelo Render pela variável `PORT` |
+| Rota sugerida de verificação | `/api/obras` |
 
-O plano gratuito atende à demonstração. O primeiro acesso após inatividade pode demorar, e os dados do H2 em arquivo podem ser perdidos quando a instância reinicia. Para preservar esses dados entre reinícios, configure armazenamento persistente ou PostgreSQL.
+A credencial opcional para buscar capas faltantes de filmes e séries é configurada como `TMDB_API_KEY` no ambiente do serviço. As capas iniciais dispensam essa chave.
+
+No plano gratuito, o primeiro acesso após inatividade pode demorar. O banco H2 em arquivo pode perder dados após reinícios sem armazenamento persistente. [Documentação do Render](https://render.com/docs/web-services) · [Limites do plano gratuito](https://render.com/docs/free)
 
 ## Arquitetura (SRS, seção 7)
 
